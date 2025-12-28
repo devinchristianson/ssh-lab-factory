@@ -11,8 +11,8 @@
     "build": "concurrently 'npm:build:frontend' 'npm:build:backend'",
     "start": "NODE_ENV=production node dist/index.js",
     "dev:frontend": "vite",
-    "dev:backend": "concurrently \"'npm:build:backend -- --watch'\" \"nodemon -q dist/backend/index.js\"",
-    "dev": "concurrently \"npx vite\" \"'npm:build:backend -- --watch'\" \"nodemon -q dist/index.js localhost 8080\"",
+    "dev:backend": "concurrently 'npm:build:backend -- --watch' 'nodemon --env-file=.env -q dist/backend/index.js'",
+    "dev": "concurrently 'npm:dev:frontend' 'npm:dev:backend'",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

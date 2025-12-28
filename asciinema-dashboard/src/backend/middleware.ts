@@ -38,5 +38,5 @@ export async function useSession(
 }
 
 export function useUsername(res: ResponseType) {
-  return (res.locals.session as Session | undefined)?.user?.email
+  return (res?.locals?.session as Session | undefined)?.user?.email
 }

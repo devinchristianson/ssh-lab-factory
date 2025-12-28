@@ -1,5 +1,5 @@
 # build containerssh agent from source to support ARM
-FROM golang:1.21 as agent
+FROM golang:1.25 as agent
 WORKDIR /app
 RUN git clone https://github.com/ContainerSSH/agent
 WORKDIR /app/agent

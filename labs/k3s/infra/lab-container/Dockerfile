@@ -1,5 +1,5 @@
 # build containerssh agent from source to support ARM
-FROM golang:1.21 as agent
+FROM golang:1.25 as agent
 WORKDIR /app
 RUN git clone https://github.com/ContainerSSH/agent
 WORKDIR /app/agent
@@ -35,7 +35,7 @@ RUN set -e && cd "$(mktemp -d)" && VERSION="$(curl -L -s https://get.helm.sh/hel
     && install -o root -g root -m 0755 linux-$ARCH/helm /usr/local/bin/helm
 
 # add helm-diff
-RUN helm plugin install https://github.com/databus23/helm-diff && rm -rf /tmp/helm-*
+RUN helm plugin install --verify=false https://github.com/databus23/helm-diff && rm -rf /tmp/helm-*
 RUN rm -r /tmp/*
 
 

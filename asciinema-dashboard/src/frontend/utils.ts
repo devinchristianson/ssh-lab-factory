@@ -5,6 +5,6 @@ export function getWebsocketLocation(logId="") {
         return `${origin.replace(/^http/, "ws")}/ws/${logId}`
 }
 
-import type { ApiRouter } from '../backend/api.js';
+import type { ApiRouter } from '../backend/trpc.js';
 
 export const trpc = createTRPCReact<ApiRouter>();

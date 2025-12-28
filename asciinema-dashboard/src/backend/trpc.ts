@@ -49,7 +49,7 @@ const enc = new TextEncoder(); // always utf-8
 export const apiRouter = t.router({
     getTotp: protectedProcedure.query((opts) => {
         const { username } = opts.ctx
-        const totp = TOTP.generate(base32Encode(enc.encode(username + ENV.JWT_SECRET), 'RFC4648'), {
+        const totp = TOTP.generate(base32Encode(enc.encode(username + ENV.JWT_SECRET).buffer, 'RFC4648'), {
             algorithm: "SHA-256"
           })
           console.log(totp)

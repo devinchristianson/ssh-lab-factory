@@ -1,26 +1,35 @@
 
 import * as AsciinemaPlayer from 'asciinema-player';
 import { usePlayerStore } from '../store'
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 function Player({ logId }: { logId: string }) {
   const store = usePlayerStore();
   const playerDiv = useRef<HTMLDivElement>(null);
-  let player: any;
-  const createPlayer = () => AsciinemaPlayer.create(
-    store.getWebSocketLocation(logId),
-    playerDiv,
-    { cols: 81, rows: 20, fit: "both", logger: console, autoPlay: true, ...(store.fastforward ? {idleTimeLimit: 1} : {})}
-  );
+  const [player, setPlayer] = useState<any>()
   useEffect(()=>{
-    player = createPlayer();
-  }, [])
-  usePlayerStore.subscribe(
-    (state) => state.resetCounter,
-    ()=>{
+    const unsubscribe = usePlayerStore.subscribe(
+      (state) => state.resetCounter,
+      ()=>{
+        if (player) {
+          player.dispose();
+        }
+        setPlayer(
+          AsciinemaPlayer.create(
+            store.getWebSocketLocation(logId),
+            playerDiv.current,
+            { cols: 81, rows: 20, fit: "both", logger: console, autoPlay: true, ...(store.fastforward ? {idleTimeLimit: 1} : {})}
+          )
+        );
+      },
+      {
+        fireImmediately: true
+      }
+    )
+    return () => {
+      unsubscribe();
       player.dispose();
-      player = createPlayer();
     }
-  )
+  }, [])
   return <div ref={playerDiv}></div>
 }
 

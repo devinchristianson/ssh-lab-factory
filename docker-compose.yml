@@ -7,6 +7,10 @@ x-infra-defaults: &infra-defaults
     - internal
   profiles:
     - infra
+  logging:
+    options:
+      max-size: 10m
+      max-file: 5
 
 services:
   authconfig:
@@ -94,10 +98,10 @@ services:
     profiles:
       - k3s
     runtime: runc
-    image: "traefik:v2.10"
+    image: "traefik:v3"
     command:
-      - "--log.level=DEBUG"
-      - "--api.insecure=true"
+      # - "--log.level=DEBUG"
+      # - "--api.insecure=true"
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
       - "--entrypoints.web.address=:80"

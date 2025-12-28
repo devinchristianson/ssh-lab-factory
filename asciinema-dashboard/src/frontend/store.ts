@@ -34,7 +34,7 @@ export const usePlayerStore = create<PlayerState>()(
         getWebSocketLocation(logId="") {
             let params = ""
             if (logId) {
-                params = "?" + Object.keys(['fastforward', 'includeExited']).map((key) => {
+                params = "?" + ['fastforward', 'includeExited'].map((key) => {
                     return key + '=' + encodeURIComponent(get()[key as keyof PlayerState] as string | number | boolean);
                   }).join('&');
             }
@@ -45,7 +45,7 @@ export const usePlayerStore = create<PlayerState>()(
         }
       }),
       {
-        name: 'bear-storage',
+        name: 'player-storage',
       },
     ),
   ),

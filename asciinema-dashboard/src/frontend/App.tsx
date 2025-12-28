@@ -1,4 +1,4 @@
-import ToolBar from "./components/ToolBar";
+import SideBar from "./components/Sidebar";
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { httpBatchLink } from '@trpc/client';
@@ -22,15 +22,15 @@ function App() {
       ],
     }),
   );
-  return <div className="min-h-full flex flex-col bg-gray-800">
+  return <div className="min-h-full flex flex-row bg-gray-800">
     <trpc.Provider client={trpcClient} queryClient={queryClient}>
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-        <ToolBar/>
+        <SideBar/>
           <Routes>
             <Route path="/" element={<Dashboard />} />
-            <Route path="/wiki/:identifier+" element={<Wiki />} />
-            <Route path="/test" element={<Test/>}/>
+            <Route path="wiki/*" element={<Wiki />} />
+            <Route path="test" element={<Test/>}/>
           </Routes>
         </BrowserRouter>
       </QueryClientProvider>

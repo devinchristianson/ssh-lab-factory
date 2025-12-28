@@ -5,6 +5,7 @@
 - ubuntu lab (for testing)
 
 ## Infra improvements
+- Figure out a way to properly caputure multi-channel sessions (e.g. writing custom binary->asciinema converter)
 - auth-initialization w/ better security
     - generating ssh host keys
     - generating certs for mutual tls between containerSSH and authconfig

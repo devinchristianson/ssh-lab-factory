@@ -3,16 +3,13 @@ import { WebSocket } from 'ws'
 import path from 'path';
 import dotenv from 'dotenv'
 import * as fs from "fs";
-import { trpcApi } from './api.js'
+import { trpcApi } from './trpc.js'
 import { ExpressAuth, Session, getSession } from "@auth/express"
-import { TOTP } from "totp-generator"
-import { base32Encode } from "@ctrl/ts-base32"
 import { fileURLToPath } from 'url';
 import { Server, IncomingMessage, ServerResponse } from 'http';
 
 import { WebSocketGroups } from './WebSocketGroups.js';
 import { clientMessageSchema, type serverMessage } from '../types.js';
-import { authenticatedUser, useSession, useUsername } from './middleware.js'
 import { authConfig } from './auth.config.js';
 import { ENV } from './env.config.js';
 
@@ -21,8 +18,7 @@ dotenv.config()
 
 import { WebSocketServer } from 'ws';
 import { Watcher } from './watcher.js';
-import { acceptedUserManager, pendingUserManager, UserManager } from './redis.js';
-import { GitHubProfile } from '@auth/express/providers/github';
+import { titleCase } from './utils.js';
 
 const app = express();
 
@@ -44,14 +40,35 @@ app.use(
 app.use('/markdown/*', (req, res, next) => {
   // check if the requested file ends with "md", otherwise return 404
   const extension = ((req.params as any)?.['0'] ?? '').split('.').pop()
-  if (extension != 'md' ) {
+  if (extension != 'md') {
     res.sendStatus(404)
   } else {
     next()
   }
 })
-app.use("/", express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), 'public')));
+app.use('/', express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), 'public')));
+const publicPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public')
+app.use('/markdown/:path(*)/index.md', function (req, res) {
+  if (req.params.path.match(/^[\/\w_-]+$/)) {
+    try {
+      const files = fs.readdirSync(path.join(publicPath, 'markdown', req.params.path))
 
+      res.send(files.map((f) => {
+        if (f.endsWith('.md')) {
+          const name = path.basename(f).replace('.md', '')
+          return `## [${titleCase(name)}](${f.replace(path.join(publicPath, 'markdown'), '/')})`
+        } else {
+          const name = path.basename(f)
+          return `## [${titleCase(name)}](${f.replace(path.join(publicPath, 'markdown'), '/')}index.md)`
+        }
+      }).join("\n"))
+    } catch {
+      res.sendStatus(404)
+    }
+  } else {
+    res.sendStatus(404)
+  }
+})
 app.use("*", function (req, res) {
   res.sendFile(path.join(path.dirname(fileURLToPath(import.meta.url)), 'public', 'index.html'))
 })
@@ -96,17 +113,33 @@ listServer.on('connection', function (ws: WebSocket, req: IncomingMessage, sessi
     index = clients.addClient("/", ws, msg.options);
   })
 })
-const sendFile = (ws: WebSocket, file: string, onlyFirst = false) => {
-  const lines = fs.readFileSync(path.join(watcher.logPath, file)).toString().split('\n');
-  if (onlyFirst) {
-    ws.send(lines[0])
-  } else {
-    for (const line of lines) {
-      if (line) {
-        ws.send(line);
+type sendFileOptions = {
+  onlyFirst?: boolean
+  fastforward?: boolean
+};
+const sendFile = (ws: WebSocket, file: string, options: sendFileOptions = {}) => {
+  try {
+    const lines = fs.readFileSync(path.join(watcher.logPath, file)).toString().split('\n');
+    if (options?.onlyFirst) {
+      ws.send(lines[0])
+    } else {
+      for (const line of lines) {
+        if (line) {
+          ws.send(line);
+        }
+      }
+      if (options?.fastforward) {
+        const lastEvent = JSON.parse(lines.at(-1) ?? '[]');
+        if (lastEvent?.length ?? 0 > 0) {
+          const lastEventTime = lastEvent[0];
+          ws.send(JSON.stringify([lastEventTime, 'm', 'caughtup'])) 
+        }
       }
     }
+  } catch (error) {
+    console.error(error);
   }
+  
 }
 const fileServer = new WebSocketServer({ noServer: true });
 fileServer.on('connection', function (ws: WebSocket, req: IncomingMessage, session: Session, file: string, paramsString: string) {
@@ -114,9 +147,9 @@ fileServer.on('connection', function (ws: WebSocket, req: IncomingMessage, sessi
   const params = new URLSearchParams(paramsString);
   if (watcher.files.active.has(file)) {
     if (params.get("fastforward") == 'true') {
-      sendFile(ws, file);  // catch client up with current by sending the whole file
+      sendFile(ws, file, {fastforward: true});  // catch client up with current by sending the whole file
     } else {
-      sendFile(ws, file, true) // send only first line as it's important for initialization
+      sendFile(ws, file, {onlyFirst: true}) // send only first line as it's important for initialization
     }
     // add client to watcher for live-streamed events
     clients.addClient(`/${file}`, ws);

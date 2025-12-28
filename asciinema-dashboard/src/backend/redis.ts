@@ -1,7 +1,7 @@
 import { createClient } from 'redis';
 import { ENV } from './env.config.js';
 const client = await createClient({
-    url: `redis://:${ENV.REDIS_PASS}@localhost:6379`
+    url: `redis://:${ENV.REDIS_PASS}@${ENV.REDIS_HOST}:6379`
   })
   .on('error', err => console.log('Redis Client Error', err))
   .connect();

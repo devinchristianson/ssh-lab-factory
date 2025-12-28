@@ -34,7 +34,7 @@ func SetupConfig(ctx context.Context, clustername string, domain string, configT
 	if err != nil {
 		panic(err)
 	}
-	clusterConfig, err := config.TransformSimpleToClusterConfig(ctx, runtimes.Docker, simpleConfig)
+	clusterConfig, err := config.TransformSimpleToClusterConfig(ctx, runtimes.Docker, simpleConfig, "")
 	fmt.Printf("%+v\n", clusterConfig)
 	if err != nil {
 		panic(err)

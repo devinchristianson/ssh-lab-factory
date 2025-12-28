@@ -10,7 +10,7 @@ export class Watcher {
         active: new Set<string>(),
         exited: new Set<string>(),
     };
-    endSequence = /\\r\\n(exit)|(logout)\\r\\n/;
+    endSequence = /[\\r\\n](exit)|(logout)[\\r\\n]/;
     logPath: string;
     watcher: chokidar.FSWatcher;
     constructor(clients: WebSocketGroups, logPath: string) {
@@ -70,6 +70,13 @@ export class Watcher {
                 }));
             } else {
                 console.log(`Session in ${path} already ended, skipping`);
+            }
+        })
+        this.watcher.on("unlink", (path) => {
+            const file = path.split("/").at(-1) ?? "";
+            if (file) {
+                this.files.active.delete(file);
+                this.files.exited.delete(file);
             }
         })
     }

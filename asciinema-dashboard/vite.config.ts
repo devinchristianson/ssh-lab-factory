@@ -28,6 +28,18 @@ export default defineConfig({
   server: {
     headers: {
       "Access-Control-Allow-Origin": "*"
+    },
+    proxy: {
+      '^/markdown/*': 'http://localhost:3001/',
+      '^/auth/*': 'http://localhost:3001/',
+      '^/api/.*': 'http://localhost:3001/',
+      '^/ws/.*': {
+        target: 'http://localhost:3001/',
+        changeOrigin: true,
+        rewriteWsOrigin: true,
+        secure: false,
+        ws: true,
+      }
     }
   }
 })
