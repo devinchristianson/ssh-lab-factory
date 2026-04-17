@@ -59,7 +59,7 @@ func Load() RunTime {
 
 	redisPass, ok := os.LookupEnv("REDIS_PASS")
 	if !ok {
-		panic("JWT secret is required!")
+		panic("REDIS_PASS env var is required!")
 	}
 
 	runtime.redis = redis.NewClient(&redis.Options{
