@@ -1,8 +1,6 @@
-go 1.22.0
+go 1.25.5
 
 use (
 	./authconfig
-	./benthos
-	./containerssh
 	./labs/k3s/infra/k3d-http
 )

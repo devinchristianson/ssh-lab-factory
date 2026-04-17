@@ -1,8 +1,8 @@
-# as of right now we need to build the dependency ascinema-player from scratch and unforunately it's WASM
+# as of right now we need to build the dependency ascinema-player from scratch and unforunately it's Rust WASM
 
-# pulling in Rust build tools from a pre-build image to keep things simple
-FROM rust:alpine as rust
-FROM node:lts-alpine as builder
+# pulling in Rust build tools from a pre-built image to keep things simple
+FROM rust:1.85-alpine AS rust
+FROM node:20-alpine AS builder
 COPY --from=rust /usr/local/cargo /usr/local/cargo
 COPY --from=rust /usr/local/rustup /usr/local/rustup
 ENV RUSTUP_HOME=/usr/local/rustup \
@@ -37,9 +37,9 @@ COPY . .
 RUN npm run build
 
 # minify node_modules
-RUN npm prune --production
+RUN npm prune --omit=dev
 
-FROM node:lts-alpine as prod
+FROM node:20-alpine as prod
 
 # set workdir to something reasonable again
 WORKDIR /home/node/
@@ -50,5 +50,5 @@ COPY --from=builder /home/node/node_modules/ ./node_modules
 COPY --from=builder /home/node/package.json .
 
 ENV NODE_ENV=production
-EXPOSE 3001
+EXPOSE 3000
 CMD ["/home/node/backend/index.js"]
